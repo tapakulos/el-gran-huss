@@ -1,0 +1,515 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>El Gran Huss ∑ↈ∞</title>
+<style>
+  :root {
+    --bg: #070a11;
+    --panel: #101624;
+    --panel2: #172136;
+    --line: #283857;
+    --txt: #f1f5ff;
+    --muted: #98a9cc;
+    --acc: #56f3c5;
+    --gold: #ffd146;
+    --warn: #ff9d42;
+    --bad: #ff5b7c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { touch-action: manipulation; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(86, 243, 197, 0.14), transparent 38%),
+      radial-gradient(circle at 88% 8%, rgba(255, 91, 124, 0.12), transparent 42%),
+      var(--bg);
+    color: var(--txt);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 12px; }
+  .top {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+  }
+  .hud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 10px; font-weight: 700; font-size: 0.82rem;
+  }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+  }
+  .arena {
+    position: relative;
+    text-align: center;
+    padding: 18px 12px;
+    border-radius: 14px;
+    border: 1px solid #304469;
+    background:
+      linear-gradient(180deg, rgba(20, 31, 52, 0.9), rgba(10, 15, 26, 0.96)),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 44px);
+    overflow: hidden;
+  }
+  .sym-bg {
+    position: absolute; inset: 8px 12px auto auto; font-size: 1rem; color: rgba(86, 243, 197, 0.25);
+    font-weight: 800; pointer-events: none;
+  }
+  .enemy-title { font-size: 0.9rem; color: var(--muted); }
+  .bar {
+    height: 14px; background: #070b14; border-radius: 999px; overflow: hidden;
+    border: 1px solid var(--line); margin: 10px 0 6px;
+  }
+  .bar > i {
+    display: block; height: 100%; width: 100%;
+    background: linear-gradient(90deg, var(--bad), var(--warn), var(--acc));
+    transition: width 0.16s ease;
+  }
+  .spider {
+    font-size: 3.8rem; line-height: 1.05; cursor: pointer; user-select: none;
+    display: inline-block; margin: 10px 0 4px;
+    transition: transform 0.1s ease;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45));
+  }
+  .spider:active { transform: scale(0.86); }
+  .reaction {
+    min-height: 28px; font-weight: 800; font-size: 1.02rem; color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .pop {
+    position: absolute; pointer-events: none; font-weight: 800; font-size: 0.92rem;
+    color: var(--acc); text-shadow: 0 2px 6px #000; transform: translate(-50%, -50%);
+    animation: up 0.65s ease-out forwards;
+  }
+  @keyframes up {
+    0% { opacity: 1; transform: translate(-50%, -50%); }
+    100% { opacity: 0; transform: translate(-50%, -140%); }
+  }
+  .stats-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    font-size: 0.8rem; color: var(--muted); margin-top: 8px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+  button {
+    background: var(--panel2); color: var(--txt); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 14px; font-weight: 700; cursor: pointer;
+    min-height: 44px;
+  }
+  button:hover:not(:disabled) { border-color: var(--acc); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .primary { background: #123c34; border-color: var(--acc); color: var(--acc); }
+  .gold { background: #3b2f0b; border-color: var(--gold); color: var(--gold); }
+  .danger { background: #3b1523; border-color: var(--bad); color: #ff9eb2; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab.active { background: var(--acc); color: #051612; border-color: var(--acc); }
+  .list { display: grid; gap: 8px; max-height: 465px; overflow: auto; }
+  .item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  small { color: var(--muted); }
+  .toast {
+    position: fixed; right: 14px; bottom: 14px; background: #112138; color: var(--txt);
+    border: 1px solid var(--acc); border-radius: 10px; padding: 10px 14px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: 0.2s; z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Modos Patata */
+  body.potato-mid { background: var(--bg); }
+  body.potato-mid .top, body.potato-mid .spider { box-shadow: none; filter: none; }
+  body.potato-ultra *, body.potato-super * { transition: none !important; animation: none !important; box-shadow: none !important; filter: none !important; }
+  body.potato-ultra { background: #07090e; }
+  body.potato-super { background: #000; }
+  body.potato-super .card, body.potato-super .top, body.potato-super .arena, body.potato-super .item {
+    border-radius: 0; background: #080808; border-color: #333;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 style="margin:0;font-size:1.25rem;">🕷️ El Gran Huss <span style="color:var(--acc);">∑ · ↈ · ∞</span></h1>
+      <small>Modo Cel · Dificultad: <b id="diffLabel">Normal</b></small>
+    </div>
+    <div class="hud">
+      <div class="pill">⚡ Huss: <span id="hudPoints">0</span></div>
+      <div class="pill">💠 Núcleos ∞: <span id="hudCores">0</span></div>
+      <div class="pill">♻️ Renacimientos: <span id="hudRebirths">0</span></div>
+      <div class="pill">🎯 Oleada: <span id="hudWave">1</span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="arena" id="arenaBox">
+        <div class="sym-bg">∑ ↈ ∞</div>
+        <div class="enemy-title">Enemigo: <strong id="enemyName">Araña ∑</strong></div>
+        <div class="bar"><i id="hpBar"></i></div>
+        <div style="font-size:0.86rem;color:var(--muted);">HP: <span id="hpText">120 / 120</span></div>
+        <div class="spider" id="spiderBtn" title="¡Golpear!">🕷️</div>
+        <div class="reaction" id="reactionBox">meh</div>
+        <div class="row">
+          <button class="primary" id="btnHuss">💥 Huss Huss</button>
+          <button id="btnPulse">⚡ Pulso ∑</button>
+          <button class="gold" id="btnNova">ↈ Nova ∞</button>
+          <button class="danger" id="btnRebirth">♻️ Renacer</button>
+        </div>
+        <div class="stats-row">
+          <span id="statDmg">Daño golpe: 4</span>
+          <span id="statMult">Mult. Huss: 1.00x</span>
+          <span id="statReact">meh: 0 · wow: 0 · hermano que?: 0</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button data-diff="normal" class="tab">Normal</button>
+        <button data-diff="mid" class="tab">Medio Fuerte</button>
+        <button data-diff="ultra" class="tab">Ultra</button>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <button data-potato="off" class="tab">Normal</button>
+        <button data-potato="mid" class="tab">Medio Patata</button>
+        <button data-potato="ultra" class="tab">Ultra Patata</button>
+        <button data-potato="super" class="tab">Súper Ultra Patata</button>
+      </div>
+      <div class="row">
+        <button id="btnSave">💾 Guardar</button>
+        <button id="btnReset" class="danger">🗑️ Borrar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="upgrades">Mejoras (8)</button>
+        <button class="tab" data-tab="powers">Poderes (4)</button>
+        <button class="tab" data-tab="roulette">Ruleta</button>
+        <button class="tab" data-tab="log">Bitácora</button>
+      </div>
+      <div class="list" id="panelList"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "el_gran_huss_save_v3";
+const RARE_REACTIONS = [
+  "∑ se dobló el contador",
+  "ↈ modo glitch limpio",
+  "∞ ni la araña entendió",
+  "ulalala ese golpe"
+];
+const DIFF_CFG = {
+  normal: { label: "Normal", hpMult: 1, rewardMult: 1, rebirthReqMult: 1 },
+  mid:    { label: "Medio Fuerte", hpMult: 1.65, rewardMult: 1.35, rebirthReqMult: 1.3 },
+  ultra:  { label: "Ultra", hpMult: 2.8, rewardMult: 1.9, rebirthReqMult: 1.75 }
+};
+
+const UPGRADES = [
+  { id: "claw", name: "Garra Huss", desc: "+2 daño base por golpe", base: 25, scale: 1.44 },
+  { id: "echo", name: "Eco Huss", desc: "+3 daño automático/seg", base: 75, scale: 1.50 },
+  { id: "crit", name: "Precisión ∑", desc: "+4% prob. crítico (x2)", base: 130, scale: 1.58 },
+  { id: "loot", name: "Cosecha ↈ", desc: "+12% Huss ganados", base: 190, scale: 1.56 },
+  { id: "bait", name: "Señuelo ∞", desc: "+8% chance de reacción rara", base: 260, scale: 1.62 },
+  { id: "cooldown", name: "Sintonía ∑", desc: "-1s enfriamiento de Pulso y Nova (máx 4)", base: 420, scale: 1.85, max: 4 },
+  { id: "armorBreak", name: "Quiebra-Caparazón", desc: "+15% daño a enemigos de oleada", base: 640, scale: 1.65 },
+  { id: "coreLink", name: "Enlace ∞", desc: "+6% extra por cada Núcleo ∞", base: 980, scale: 1.72 }
+];
+
+const POWERS = [
+  { id: "overdrive", name: "Sobrecarga ∞", desc: "Activa x1.6 daño por 15s", cost: 450 },
+  { id: "vampirism", name: "Drenaje ∑", desc: "+12% Huss extra por cada golpe", cost: 850 },
+  { id: "colossus", name: "Coloso ↈ", desc: "Pulso ∑ y Nova ∞ hacen x1.8 daño", cost: 1500 },
+  { id: "frenzy", name: "Frenesí Huss", desc: "+10% daño cuando haces golpes seguidos", cost: 2200 }
+];
+
+function defaultState() {
+  return {
+    points: 0, cores: 0, rebirths: 0, wave: 1,
+    enemyHp: 120, enemyMaxHp: 120,
+    difficulty: "normal", potato: "off",
+    mainRouletteRebirthUsed: false,
+    pulseCd: 0, novaCd: 0, overdriveUntil: 0, streak: 0,
+    reactCounts: { meh: 0, wow: 0, wtf: 0 },
+    upgrades: { claw: 0, echo: 0, crit: 0, loot: 0, bait: 0, cooldown: 0, armorBreak: 0, coreLink: 0 },
+    powers: { overdrive: false, vampirism: false, colossus: false, frenzy: false },
+    log: ["El Gran Huss listo para cel y PC."]
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return defaultState();
+    const p = JSON.parse(raw);
+    const d = defaultState();
+    return {
+      ...d, ...p,
+      difficulty: DIFF_CFG[p.difficulty] ? p.difficulty : "normal",
+      reactCounts: { ...d.reactCounts, ...(p.reactCounts || {}) },
+      upgrades: { ...d.upgrades, ...(p.upgrades || {}) },
+      powers: { ...d.powers, ...(p.powers || {}) },
+      log: Array.isArray(p.log) ? p.log.slice(0, 22) : d.log
+    };
+  } catch { return defaultState(); }
+}
+
+let state = loadState();
+let activeTab = "upgrades";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 1900);
+}
+
+function pushLog(msg) {
+  state.log.unshift(`[O${state.wave}] ${msg}`);
+  state.log = state.log.slice(0, 22);
+}
+
+function spawnPop(text) {
+  if (state.potato === "ultra" || state.potato === "super") return;
+  const arena = document.getElementById("arenaBox");
+  const el = document.createElement("div");
+  el.className = "pop";
+  el.style.left = (38 + Math.random() * 24) + "%";
+  el.style.top = (42 + Math.random() * 14) + "%";
+  el.textContent = text;
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 650);
+}
+
+function getDiff() { return DIFF_CFG[state.difficulty] || DIFF_CFG.normal; }
+
+function getRebirthMult() {
+  const coreBonus = 0.05 + state.upgrades.coreLink * 0.06;
+  return 1 + state.rebirths * 0.15 + state.cores * coreBonus;
+}
+
+function getLootMult() {
+  return (1 + state.upgrades.loot * 0.12) * getRebirthMult() * getDiff().rewardMult * (state.powers.vampirism ? 1.12 : 1);
+}
+
+function getBaseHitDamage() {
+  const raw = 4 + state.upgrades.claw * 2;
+  const armor = 1 + state.upgrades.armorBreak * 0.15;
+  const od = Date.now() < state.overdriveUntil ? 1.6 : 1;
+  const frenzy = state.powers.frenzy ? 1 + Math.min(0.25, state.streak * 0.02) : 1;
+  return raw * armor * (1 + state.rebirths * 0.10) * od * frenzy;
+}
+
+function triggerReaction() {
+  const bait = Math.min(0.32, state.upgrades.bait * 0.08);
+  const r = Math.random();
+  let txt = "meh";
+  if (r < 0.36 - bait * 0.4) { txt = "meh"; state.reactCounts.meh += 1; }
+  else if (r < 0.70 - bait * 0.2) { txt = "wow"; state.reactCounts.wow += 1; }
+  else if (r < 0.88) { txt = "hermano que?"; state.reactCounts.wtf += 1; }
+  else { txt = RARE_REACTIONS[Math.floor(Math.random() * RARE_REACTIONS.length)]; state.reactCounts.wtf += 1; }
+  document.getElementById("reactionBox").textContent = txt;
+}
+
+function damageEnemy(baseDmg, label, showPop = true) {
+  const critChance = Math.min(0.60, state.upgrades.crit * 0.04);
+  const isCrit = Math.random() < critChance;
+  const dmg = Math.max(1, Math.round(baseDmg * (isCrit ? 2 : 1)));
+  state.enemyHp -= dmg;
+  const gain = Math.max(1, Math.round(dmg * 0.45 * getLootMult()));
+  state.points += gain;
+  if (showPop) spawnPop(isCrit ? `CRIT -${dmg}!` : `-${dmg}`);
+  if (Math.random() < 0.32) triggerReaction();
+  if (state.enemyHp <= 0) {
+    state.wave += 1;
+    state.enemyMaxHp = Math.round(120 * Math.pow(1.22, state.wave - 1) * getDiff().hpMult);
+    state.enemyHp = state.enemyMaxHp;
+    const bonus = Math.round(45 * getLootMult());
+    state.points += bonus;
+    pushLog(`${label} derrotó oleada (+${bonus} Huss)`);
+    toast(`🕷️ ¡Oleada ${state.wave}! +${bonus} Huss`);
+  }
+}
+
+function doHuss() { state.streak = Math.min(12, state.streak + 1); damageEnemy(getBaseHitDamage(), "Huss", true); render(); }
+function usePulse() {
+  if (state.pulseCd > 0) return toast(`⏳ Pulso ∑ en ${state.pulseCd}s`);
+  damageEnemy((24 + state.upgrades.claw * 5) * (state.powers.colossus ? 1.8 : 1), "Pulso ∑", true);
+  state.pulseCd = Math.max(2, 6 - state.upgrades.cooldown); render();
+}
+function useNova() {
+  if (state.novaCd > 0) return toast(`⏳ Nova ∞ en ${state.novaCd}s`);
+  damageEnemy((60 + state.upgrades.claw * 10) * (state.powers.colossus ? 1.8 : 1), "Nova ∞", true);
+  state.novaCd = Math.max(6, 13 - state.upgrades.cooldown); render();
+}
+
+function getRebirthReq() { return Math.round(1800 * Math.pow(2.2, state.rebirths) * getDiff().rebirthReqMult); }
+
+function doRebirth() {
+  const req = getRebirthReq();
+  if (state.points < req) return toast(`Necesitas ${req.toLocaleString()} Huss para renacer.`);
+  state.rebirths += 1;
+  state.cores += 1 + Math.floor(state.wave / 8);
+  state.points = 0; state.wave = 1;
+  state.enemyMaxHp = Math.round(120 * getDiff().hpMult);
+  state.enemyHp = state.enemyMaxHp;
+  state.streak = 0; state.mainRouletteRebirthUsed = false;
+  pushLog(`Renacimiento #${state.rebirths} · Ruleta lista`);
+  toast(`♻️ Renacimiento #${state.rebirths} · ¡Ruleta lista!`);
+  save(); render();
+}
+
+function upgradeCost(u) { return Math.round(u.base * Math.pow(u.scale, state.upgrades[u.id])); }
+
+function applyModes() {
+  document.body.classList.remove("potato-mid", "potato-ultra", "potato-super");
+  if (state.potato === "mid") document.body.classList.add("potato-mid");
+  if (state.potato === "ultra") document.body.classList.add("potato-ultra");
+  if (state.potato === "super") document.body.classList.add("potato-super");
+  document.querySelectorAll("[data-potato]").forEach(b => b.classList.toggle("active", b.dataset.potato === state.potato));
+  document.querySelectorAll("[data-diff]").forEach(b => b.classList.toggle("active", b.dataset.diff === state.difficulty));
+  document.getElementById("diffLabel").textContent = getDiff().label;
+}
+
+function renderPanel() {
+  const list = document.getElementById("panelList");
+  if (activeTab === "upgrades") {
+    list.innerHTML = UPGRADES.map(u => {
+      const lvl = state.upgrades[u.id];
+      const maxed = u.max && lvl >= u.max;
+      const cost = upgradeCost(u);
+      return `<div class="item">
+        <div><strong>${u.name}</strong> <small>(Nv.${lvl}${u.max ? "/" + u.max : ""})</small><br><small>${u.desc}</small></div>
+        <button data-buy-upg="${u.id}" ${maxed || state.points < cost ? "disabled" : ""}>${maxed ? "MÁX" : cost.toLocaleString()}</button>
+      </div>`;
+    }).join("");
+  } else if (activeTab === "powers") {
+    list.innerHTML = POWERS.map(p => {
+      const owned = state.powers[p.id];
+      return `<div class="item">
+        <div><strong>${p.name}</strong><br><small>${p.desc}</small></div>
+        <button data-buy-pow="${p.id}" ${owned || state.points < p.cost ? "disabled" : ""}>${owned ? "Activo" : p.cost.toLocaleString()}</button>
+      </div>`;
+    }).join("");
+  } else if (activeTab === "roulette") {
+    list.innerHTML = `
+      <div class="item">
+        <div><strong>Ruleta Principal ∑ↈ∞</strong><br><small>${state.mainRouletteRebirthUsed ? "Bloqueada · Renace para recargar" : "Lista (1 giro por Renacimiento)"}</small></div>
+        <button data-spin-main ${state.mainRouletteRebirthUsed ? "disabled" : ""}>${state.mainRouletteRebirthUsed ? "Usada" : "Girar"}</button>
+      </div>
+      <div class="item">
+        <div><strong>Probar reacción</strong><br><small>meh / wow / hermano que? o rara</small></div>
+        <button id="btnReact">Probar</button>
+      </div>`;
+  } else {
+    list.innerHTML = state.log.map(l => `<div class="item"><small>${l}</small></div>`).join("");
+  }
+}
+
+function render() {
+  document.getElementById("hudPoints").textContent = Math.floor(state.points).toLocaleString();
+  document.getElementById("hudCores").textContent = state.cores;
+  document.getElementById("hudRebirths").textContent = state.rebirths;
+  document.getElementById("hudWave").textContent = state.wave;
+  document.getElementById("enemyName").textContent = `Araña ${["∑", "ↈ", "∞"][state.wave % 3]}`;
+  document.getElementById("hpText").textContent = `${Math.max(0, Math.ceil(state.enemyHp))} / ${state.enemyMaxHp}`;
+  document.getElementById("hpBar").style.width = `${Math.max(0, Math.min(100, (state.enemyHp / state.enemyMaxHp) * 100))}%`;
+
+  const req = getRebirthReq();
+  const btnR = document.getElementById("btnRebirth");
+  btnR.textContent = `♻️ Renacer (${req.toLocaleString()})`;
+  btnR.disabled = state.points < req;
+
+  document.getElementById("btnPulse").textContent = state.pulseCd > 0 ? `⚡ Pulso (${state.pulseCd}s)` : "⚡ Pulso ∑";
+  document.getElementById("btnNova").textContent = state.novaCd > 0 ? `ↈ Nova (${state.novaCd}s)` : "ↈ Nova ∞";
+  document.getElementById("statDmg").textContent = `Daño golpe: ${Math.round(getBaseHitDamage())}`;
+  document.getElementById("statMult").textContent = `Mult. Huss: ${getLootMult().toFixed(2)}x`;
+  document.getElementById("statReact").textContent = `meh: ${state.reactCounts.meh} · wow: ${state.reactCounts.wow} · hermano que?: ${state.reactCounts.wtf}`;
+
+  applyModes();
+  renderPanel();
+}
+
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+document.getElementById("spiderBtn").addEventListener("click", doHuss);
+document.getElementById("btnHuss").addEventListener("click", doHuss);
+document.getElementById("btnPulse").addEventListener("click", usePulse);
+document.getElementById("btnNova").addEventListener("click", useNova);
+document.getElementById("btnRebirth").addEventListener("click", doRebirth);
+document.getElementById("btnSave").addEventListener("click", () => { save(); toast("💾 Guardado"); });
+document.getElementById("btnReset").addEventListener("click", () => { localStorage.removeItem(KEY); state = defaultState(); render(); toast("🗑️ Partida borrada"); });
+
+document.querySelectorAll("[data-diff]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.difficulty = btn.dataset.diff;
+    state.enemyMaxHp = Math.round(120 * Math.pow(1.22, state.wave - 1) * getDiff().hpMult);
+    state.enemyHp = Math.min(state.enemyHp, state.enemyMaxHp);
+    save(); render(); toast(`🎯 Dificultad: ${getDiff().label}`);
+  });
+});
+
+document.querySelectorAll("[data-potato]").forEach(btn => {
+  btn.addEventListener("click", () => { state.potato = btn.dataset.potato; save(); render(); toast(`🥔 ${btn.textContent}`); });
+});
+
+document.querySelectorAll(".tab[data-tab]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("active", b === btn));
+    renderPanel();
+  });
+});
+
+document.getElementById("panelList").addEventListener("click", e => {
+  const upg = e.target.closest("[data-buy-upg]");
+  if (upg) {
+    const def = UPGRADES.find(x => x.id === upg.dataset.buyUpg);
+    const cost = upgradeCost(def);
+    if ((!def.max || state.upgrades[def.id] < def.max) && state.points >= cost) {
+      state.points -= cost; state.upgrades[def.id] += 1; save(); render();
+    }
+    return;
+  }
+  const pow = e.target.closest("[data-buy-pow]");
+  if (pow) {
+    const def = POWERS.find(x => x.id === pow.dataset.buyPow);
+    if (!state.powers[def.id] && state.points >= def.cost) {
+      state.points -= def.cost; state.powers[def.id] = true;
+      if (def.id === "overdrive") state.overdriveUntil = Date.now() + 15000;
+      pushLog(`Poder: ${def.name}`); save(); render();
+    }
+    return;
+  }
+  if (e.target.closest("[data-spin-main]")) {
+    if (state.mainRouletteRebirthUsed) return toast("⏳ Ya usaste la ruleta en este Renacimiento.");
+    state.mainRouletteRebirthUsed = true;
+    if (Math.random() < 0.28) { state.cores += 1; pushLog("Ruleta: +1 Núcleo ∞"); toast("💠 ¡Ganaste +1 Núcleo ∞!"); }
+    else { const prize = Math.round(520 * getLootMult()); state.points += prize; pushLog(`Ruleta: +${prize} Huss`); toast(`🎰 Ganaste +${prize} Huss!`); }
+    save(); render();
+  }
+  if (e.target.id === "btnReact") triggerReaction();
+});
+
+setInterval(() => {
+  if (state.pulseCd > 0) state.pulseCd -= 1;
+  if (state.novaCd > 0) state.novaCd -= 1;
+  if (state.streak > 0) state.streak -= 1;
+  if (state.upgrades.echo > 0) damageEnemy(state.upgrades.echo * 3, "Eco Huss", false);
+  save(); render();
+}, 1000);
+
+render();
+</script>
+</body>
+</html>
